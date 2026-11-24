@@ -1,7 +1,25 @@
 import sys
-import os
+
 import random #python libraries used in the program
 import time
+import tkinter as tk
+
+window = tk.Tk() #Creates a window for the game
+window.attributes("-fullscreen", True) #Sets the window to fullscreen
+width = window.winfo_screenwidth() #Gets the width of the screen
+height = window.winfo_screenheight() #Gets the height of the screen
+window.bind("<Escape>", lambda e: window.destroy()) #Allows the player to exit the game by pressing the escape key
+window.bind("<F11>", lambda e: window.attributes("-fullscreen", not window.attributes("-fullscreen"))) #Allows the player to toggle fullscreen mode by pressing the F11 key
+title = tk.Label(window, text="CITY MAXIMISER", font =("Retro Gaming", 50), fg="white", bg="black") #Creates a title for the game
+start = tk.Button(window, text="Start Game", font =("Retro Gaming", 30), fg="white", bg="black", command=lambda: main()) #Creates a button to start the game
+exit = tk.Button(window, text="Exit", font = ("Retro Gaming", 30, fg = "white", bg="black", command=lambda: sys.exit()) #Creates a button to exit the game,
+title.pack(pady=50) #Packs the title into the window
+start.pack(pady=20) #Packs the start button into the window
+exit.pack(pady=20) #Packs the exit button into the window
+grid_button = tk.Button(window, text=".", font = ("Retro Gaming", 30), fg = "white", bg="black", command=lambda: City.grid_render()) #Creates a button to view the grid
+grid_button.pack(pady=20) #Packs the grid button into the window
+
+
 class District:
     def __init__(self, name, symbol, cost, upkeep, base_score): #Base attributes of the district
         self.name = name #Name of the district eg. residential, commericial
@@ -102,10 +120,11 @@ class CityGrid: #Object representing the city grid
                     total_income += 300 #Industrial districts generate an income of 300
         return total_income
 class GameEngine:
-    def __init__(self, budget, turn, total_score):
+    def __init__(self, budget, turn, total_score, root):
         self.budget = budget #Initial budget for the player
         self.turn = turn #Number of turns the player has
         self.total_score = total_score #Total score of the player
+    
     def end_turn(self, grid): #Ends the turn and updates the budget and score
         self.turn -= 1
         self.budget -= CityGrid.total_upkeep(grid) #Subtracts the total upkeep cost from the budget at the end of each turn
@@ -114,15 +133,40 @@ class GameEngine:
     def district_draft(self):#Method that choses 2 of the 4 districts randomly for the player to choose from
         districts = [Residential(), Commercial(), Industrial(), Recreational()]
         return random.sample(districts, 2) #Randomly selects 2 districts from the list of 4
-    
-grid = [[".", ".", ".", ".", "."], #Grid for the city with empty cells represented by "."
-        [".", ".", ".", ".", "."],
-        [".", ".", ".", ".", "."],
-        [".", ".", ".", ".", "."],
-        [".", ".", ".", ".", "."]]
+class CityGame:
+    def __init__(self, root):
+        self.root = root
+        self.city = CityGrid(5, 5, grid)
+        self.game = GameEngine(1000, 25, 0, root)
+    def create_widgets(self):
+        self.title = tk.Label(self.root, text="CITY MAXIMISER", font=("Retro Gaming", 50), fg="white", bg="black")
+        self.title.pack(pady=50)
+        self.start_button = tk.Button(self.root, text="Start Game", font=("Retro Gaming", 30), fg="white", bg="black", command=self.start_game)
+        self.start_button.pack(pady=20)
+        self.exit_button = tk.Button(self.root, text="Exit", font=("Retro Gaming", 30), fg="white", bg="black", command=self.root.destroy)
+        self.exit_button.pack(pady=20)
+    def choose_district
+
+window.title("City Maximiser") #Sets the title of the window
+window. geometry(f"{width}x{height}") #Sets the size of the window to the size of the screen
+grid_frame = tk.Frame(window, bg="black") #Creates a frame for the grid
+grid_frame.pack(pady=20, padx=20) #Packs the grid frame into the window
+buttons = [] #Creates a list to hold the buttons for the grid
+for y in range(5):
+    row = []
+    for x in range(5):
+        button = tk.Button(
+            grid_frame,
+            text=".",
+            width = 6
+            height = 3,
+            command=lambda x=x, y=y: self.place_district(x, y)
+        )
+        row.append(button)
+    buttons.append(row)
 
 City = CityGrid(5, 5, grid)
-Game = GameEngine(1000, 25, 0)
+Game = GameEngine(1000, 25, 0, window)
 
 def main(): #Main function that runs the game
     print("Welcome to City Maximiser!\nYour goal is to build a city and maximise your score.\nYou have a budget of 1000 and 25 turns to build your city.\nEach district has a cost and upkeep, and will provide a base score.\nResidential districts will also provide a bonus score based on neighbouring districts.\nGood luck!")
@@ -218,7 +262,6 @@ def main(): #Main function that runs the game
     print(f"Turns Played: {Game.turn}")
 
 print("CITY MAXIMISER")
-print("By: Alan Tam")
 option = int(input("1. Start Game\n2. Exit\nChoose an option: ")) #Menu for the player to choose to start the game or exit
 if option == 1:
     main() #Starts the game
