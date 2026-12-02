@@ -143,21 +143,22 @@ class CityGame:
         self.selected_index_label.config(text=f"Selected District: {self.current_draft[index].name}")
         if index ==0:
             self.draft_button0.config(bg="lightgreen")
-            self.draft_button1.config(bg="SystemButtonFace")
+            self.draft_button1.config(bg="lightgray")
         else:
             self.draft_button1.config(bg="lightgreen")
-            self.draft_button0.config(bg="SystemButtonFace")
+            self.draft_button0.config(bg="lightgray")
 
     def create_widgets(self):
-        self.title = tk.Label(self.root, text="CITY MAXIMISER", font=("Retro Gaming", 50), fg="white", bg="black")
+        self.title = tk.Label(self.root, text="City Maximiser", font=("Courier New", 50), fg="Black")
         self.title.pack(pady=50)
-        self.start_button = tk.Button(self.root, text="Start Game", font=("Retro Gaming", 30), fg="white", bg="black", command=self.Start_game)
+        self.start_button = tk.Button(self.root, text="Start Game", font=("Courier New", 30), fg="Black", command=self.how_to_play)
         self.start_button.pack(pady=20)
-        self.exit_button = tk.Button(self.root, text="Exit", font=("Retro Gaming", 30), fg="white", bg="black", command=self.root.destroy)
+        self.exit_button = tk.Button(self.root, text="Exit", font=("Courier New", 30), fg="Black", command=self.root.destroy)
         self.exit_button.pack(pady=20)
         self.root.title("City Maximiser") #Sets the title of the window
         self.root.geometry(f"{self.root.winfo_screenwidth()}x{self.root.winfo_screenheight()}") #Sets the size of the window to the size of the screen
-        self.grid_frame = tk.Frame(self.root, bg="black") #Creates a frame for the grid
+       
+        self.grid_frame = tk.Frame(self.root, bg="lightgray") #Creates a frame for the grid
         self.grid_frame.pack(pady=20, padx=20) #Packs the grid frame into the window
         self.buttons = [] #Creates a list to hold the buttons for the grid
         for y in range(5):
@@ -166,19 +167,22 @@ class CityGame:
                 self.button = tk.Button(
                     self.grid_frame,
                     text=".",
-                    width = 6,
-                    height = 3,
+                    width = 5,
+                    height = 2,
                     command=lambda x=x, y=y: self.place_district(x, y)
                 )
                 self.button.grid(row=y, column=x, padx=5, pady=5)
                 row.append(self.button)
             self.buttons.append(row)
-        self.draft_frame = tk.Frame(self.root, bg="black") #Creates a frame for the district draft
+        self.game_info_label = tk.Label(self.root, text=f"Budget: {self.game.budget} | Turns Left: {self.game.turn} | Total Score: {self.game.total_score}", font=("Courier New", 20), fg="black")
+        self.game_info_label.pack(pady=20)
+        self.draft_frame = tk.Frame(self.root) #Creates a frame for the district draft
         self.draft_frame.pack(pady=20, padx=20) #Packs the draft frame into the window
         self.draft_button0 = tk.Button(
             self.draft_frame,
             text="First Choice",
-            font =("Retro Gaming", 20),
+            font =("Courier New", 20),
+            bg = ("lightgray"),
             width=20,
             command=lambda: self.select_district(0)
         )
@@ -187,19 +191,18 @@ class CityGame:
         self.draft_button1 = tk.Button(
             self.draft_frame,
             text="Second Choice",
-            font=("Retro Gaming", 20),
+            font=("Courier New", 20),
+            bg = ("lightgray"),
             width=20,
             command=lambda: self.select_district(1)
         )
         self.draft_button1.pack(side=tk.RIGHT, padx=10)
-        self.selected_index_label = tk.Label(self.root, text="Selected District: None", font=("Retro Gaming", 20), fg="white", bg="black")
+        self.selected_index_label = tk.Label(self.root, text="Selected District: None", font=("Courier New", 20), fg="black")
         self.selected_index_label.pack(pady=20)
-        self.game_info_label = tk.Label(self.root, text=f"Budget: {self.game.budget} | Turns Left: {self.game.turn} | Total Score: {self.game.total_score}", font=("Retro Gaming", 20), fg="white", bg="black")
-        self.game_info_label.pack(pady=20)
         self.end_turn_button = tk.Button(
             self.root,
             text="End Turn",
-            font=("Retro Gaming", 20),
+            font=("Courier New", 20),
             command=self.end_turn
         )
         self.end_turn_button.pack(pady=20)
@@ -224,8 +227,8 @@ class CityGame:
         self.draft_button0.config(text=f"{district0.name}\nCost: {district0.cost}\nUpkeep: {district0.upkeep}\nBase Score: {district0.base_score}")
         self.draft_button1.config(text=f"{district1.name}\nCost: {district1.cost}\nUpkeep: {district1.upkeep}\nBase Score: {district1.base_score}")
         self.selected_index = None
-        self.draft_button0.config(bg="SystemButtonFace")
-        self.draft_button1.config(bg="SystemButtonFace")
+        self.draft_button0.config(bg="lightgray")
+        self.draft_button1.config(bg="lightgray")
         self.selected_index_label.config(text="Selected District: None")
         self.industrial_punishment()
 
@@ -248,29 +251,39 @@ class CityGame:
             return
         else:
             district = self.current_district = self.current_draft[self.selected_index]
-            if self.game.budget < district.cost and self.city.total_income() == 0:
-                self.show_end_screen(False)
-                return
-            else:
-                if self.city.is_empty(x, y):
-                    if self.game.budget < district.cost:
-                        return
-                    self.city.grid[y][x] = district.symbol
-                    self.game.budget -= district.cost
-                    self.update_grid_buttons()
-                    self.start_next_turn()
-                else:
+            if self.city.is_empty(x, y):
+                if self.game.budget < district.cost:
                     return
+                self.city.grid[y][x] = district.symbol
+                self.game.budget -= district.cost
+                self.update_grid_buttons()
+                self.end_turn()
+                    
+            else:
+                return
+    def how_to_play(self):
+        self.start_button.pack_forget()
+        self.exit_button.pack_forget()
+        self.title.pack_forget()
+        self.how_to_play_title = tk.Label(self.root, text = "How to Play", font=("Courier New", 30), fg="Black")
+        self.how_to_play_title.pack(pady=20)
+        self.how_to_play_text = tk.Label(self.root, text = "Welcome to City Maximiser! In this game, you will be tasked with building a city by placing different types of districts on a grid. Each district has its own cost, upkeep, and base score. Your goal is to maximise your total score while managing your budget and turns. You will be presented with two districts to choose from each turn, and you must select one to place on the grid. Be careful, as some districts may have negative effects on your score if placed near certain other districts. Good luck!", font=("Courier New", 20), fg="Black", wraplength=1000, justify="left")
+        self.how_to_play_text.pack(pady=50)
+        self.actual_play_button = tk.Button(self.root, text="Start Playing", font=("Courier New", 30), fg="Black", command=self.Start_game)
+        self.actual_play_button.pack(pady=20)
 
     def Start_game(self):
         self.start_button.pack_forget()
         self.exit_button.pack_forget()
         self.title.pack_forget()
+        self.how_to_play_title.pack_forget()
+        self.how_to_play_text.pack_forget()
+        self.actual_play_button.pack_forget()
         self.grid_frame.pack(pady=20, padx=20)
         self.draft_frame.pack(pady=20, padx=20)
-        self.selected_index_label.pack(pady=20)
-        self.game_info_label.pack(pady=20)
-        self.end_turn_button.pack(pady=20)
+        self.selected_index_label.pack(pady=10)
+        self.game_info_label.pack(pady=10)
+        self.end_turn_button.pack(pady=10)
         self.start_next_turn()
 
     def show_end_screen(self, won):
@@ -280,35 +293,35 @@ class CityGame:
         self.game_info_label.pack_forget()
         self.end_turn_button.pack_forget()
 
-        title_text = "YOU WIN!" if won else "GAME OVER"
-        title_colour = "lime" if won else "red"
+        title_text = "GAME OVER"
+        title_colour = "lime"
 
         self.end_frame = tk.Frame(self.root, bg="black")
         self.end_frame.pack(expand=True)
         tk.Label(
             self.end_frame,
             text=title_text,
-            font=("Retro Gaming", 60),
+            font=("Courier New", 60),
             fg=title_colour,
             bg="black"
         ).pack(pady=30)
         tk.Label(
             self.end_frame,
             text=f"Final Score: {self.game.total_score}\nFinal Budget: {self.game.budget}",
-            font=("Retro Gaming", 24),
+            font=("Courier New", 24),
             fg="white",
             bg="black"
         ).pack(pady=20)
         tk.Button(
             self.end_frame,
             text="Play Again",
-            font=("Retro Gaming", 20),
+            font=("Courier New", 20),
             command=self.restart_game
         ).pack(pady=10)
         tk.Button(
             self.end_frame,
             text="Exit",
-            font=("Retro Gaming", 20),
+            font=("Courier New", 20),
             command=self.root.destroy
         ).pack(pady=10)
 
@@ -326,10 +339,10 @@ class CityGame:
         industrial_count = 0
         for y in range(5):
             for x in range(5):
-                if self.city.grid[y][x] == "I":
+                if self.city.grid[y][x] == Industrial().symbol:
                     industrial_count += 1
-            if industrial_count >= 3:
-                self.total_score -= 50
+            if industrial_count >= 2:
+                self.game.total_score -= 50 * industrial_count
                 return True
         return False
 
